@@ -1,0 +1,490 @@
+/*
+ * Enhanced Style Sheet for Havenwood's Restaurant
+ * Style: Premium Flat Design (Deep Blue & Gold)
+ * Focus: Clean grid, professional look, sharp contrasts
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Playfair+Display:wght@700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary-color: #1a237e; /* Deep Indigo Blue - Main Accent */
+    --secondary-color: #ffc107; /* Amber/Gold - Secondary Highlight */
+    --background-color: #f4f6f9; /* Light Gray Background */
+    --card-bg: white;
+    --text-dark: #37474f; /* Dark Gray Text */
+    --text-light: #546e7a; /* Muted Text */
+    --border-color: #e0e0e0;
+    --shadow-subtle: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background-color: var(--background-color);
+    min-height: 100vh;
+    padding: 20px;
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+/* ======================================= */
+/* 1. Navigation Bar (Refined) */
+/* ======================================= */
+.navbar {
+    background: var(--card-bg);
+    padding: 15px 40px;
+    border-radius: 8px;
+    box-shadow: var(--shadow-subtle);
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    text-decoration: none;
+    letter-spacing: 1px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+.user-role {
+    background: var(--secondary-color);
+    color: var(--primary-color);
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.nav-links a {
+    text-decoration: none;
+    padding: 10px 18px;
+    background: var(--primary-color);
+    border-radius: 6px;
+    color: white;
+    font-weight: 500;
+    transition: background 0.2s ease;
+}
+
+.nav-links a:hover {
+    background: #0d176b; /* Slightly darker blue */
+}
+
+/* ======================================= */
+/* 2. Menu and Order Layout (Grid) */
+/* ======================================= */
+.menu-container {
+    display: grid;
+    gap: 30px;
+    grid-template-columns: 3fr 1fr; /* Menu is 75%, Summary is 25% */
+}
+
+.menu-header {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 20px 0 10px;
+}
+
+.menu-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    color: var(--primary-color);
+    margin-bottom: 5px;
+}
+
+.menu-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 20px;
+}
+
+/* ======================================= */
+/* 3. Menu Item Card (Clean Flat Style) */
+/* ======================================= */
+.menu-item {
+    background: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: var(--shadow-subtle);
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+}
+
+.menu-item:hover {
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.menu-item.selected {
+    border-color: var(--primary-color);
+    background-color: #f7f9fd; /* Very light blue tint */
+}
+
+.menu-item label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    flex-grow: 1;
+}
+
+.menu-item input[type="checkbox"] {
+    display: none; /* Hide default checkbox */
+}
+
+.item-info {
+    display: flex;
+    align-items: center;
+}
+
+.item-emoji {
+    font-size: 2.5rem;
+    margin-right: 20px;
+    line-height: 1;
+}
+
+.item-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.item-name {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.item-price {
+    color: var(--secondary-color);
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.quantity-btn {
+    background: #e0e0e0;
+    border: none;
+    border-radius: 4px;
+    width: 30px;
+    height: 30px;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    color: var(--text-dark);
+    font-weight: 500;
+}
+
+.quantity-btn:hover {
+    background: var(--secondary-color);
+}
+
+.quantity {
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 0 10px;
+    min-width: 40px;
+    text-align: center;
+}
+
+/* ======================================= */
+/* 4. Order Summary (Floating Panel) */
+/* ======================================= */
+.order-summary {
+    background: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    padding: 25px;
+    position: sticky;
+    top: 30px;
+    height: fit-content;
+    border: 1px solid var(--border-color);
+    transition: opacity 0.3s ease;
+}
+
+.order-summary h3 {
+    color: var(--primary-color);
+    border-bottom: 2px solid var(--secondary-color);
+    padding-bottom: 15px;
+    margin-bottom: 20px;
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+#selectedItemsList {
+    list-style: none;
+    padding: 0;
+}
+
+#selectedItemsList li {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+    color: var(--text-light);
+}
+
+#selectedItemsList li:last-child {
+    border-bottom: none;
+}
+
+#totalPrice {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 2px solid var(--primary-color);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    text-align: right;
+}
+
+#submitBtn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 6px;
+    background: var(--primary-color);
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.1s ease;
+    margin-top: 20px;
+}
+
+#submitBtn:hover:not(:disabled) {
+    background: #0d176b;
+    box-shadow: 0 5px 10px rgba(26, 35, 126, 0.3);
+}
+
+#submitBtn:disabled {
+    background: #b0bec5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* ======================================= */
+/* 5. Auth, Admin & Utility Styles */
+/* ======================================= */
+
+/* Auth Card */
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 40px);
+}
+.auth-card {
+    background: var(--card-bg);
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 450px;
+    border: 1px solid var(--border-color);
+}
+
+.auth-header h1 {
+    color: var(--primary-color);
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+}
+.tab-buttons {
+    display: flex;
+    margin-bottom: 20px;
+}
+.auth-tab {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    background: #f0f0f0;
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--text-light);
+    border: 1px solid var(--border-color);
+    transition: background 0.2s;
+}
+.auth-tab:first-child {
+    border-radius: 8px 0 0 8px;
+}
+.auth-tab:last-child {
+    border-radius: 0 8px 8px 0;
+}
+.auth-tab.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+.form-group {
+    margin-bottom: 15px;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: var(--text-dark);
+}
+.form-group input {
+    width: 100%;
+    border: 1px solid var(--border-color);
+    padding: 12px;
+    border-radius: 6px;
+    transition: border-color 0.2s;
+}
+.form-group input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.1);
+}
+.btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    background: var(--primary-color);
+    color: white;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-family: inherit;
+}
+.btn:hover {
+    background: #0d176b;
+}
+
+/* Notifications */
+.notification {
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 20px;
+    font-weight: 500;
+    border-left: 5px solid;
+}
+
+/* Admin Panel Order Cards */
+.admin-order-card {
+    border: 1px solid var(--border-color);
+    border-left: 5px solid var(--primary-color);
+    border-radius: 8px;
+    padding: 25px;
+    margin: 20px 0;
+    background: var(--card-bg);
+    box-shadow: var(--shadow-subtle);
+}
+
+.admin-order-card h3 {
+    color: var(--primary-color);
+    border-bottom: 1px dashed var(--border-color);
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+}
+
+/* Admin Status Buttons */
+.admin-status-control button {
+    padding: 6px 15px;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.admin-status-control button:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.admin-status-control button:disabled {
+    background: #cfd8dc !important;
+    color: #78909c !important;
+    cursor: not-allowed;
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+}
+
+/* ======================================= */
+/* 6. Responsive Adjustments */
+/* ======================================= */
+@media (max-width: 992px) {
+    .menu-container {
+        grid-template-columns: 1fr;
+    }
+
+    .order-summary {
+        position: static;
+        margin-top: 30px;
+    }
+
+    .menu-items {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    }
+
+    .navbar {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px 20px;
+    }
+}
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+    .nav-brand {
+        font-size: 1.5rem;
+    }
+    .menu-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    .quantity-controls {
+        width: 100%;
+        justify-content: flex-end;
+        padding-top: 10px;
+        border-top: 1px solid #f0f0f0;
+    }
+    .auth-card {
+        padding: 30px 20px;
+    }
+}

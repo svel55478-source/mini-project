@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Signup</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Welcome to Havenwood's</h1>
+                <p style="color: var(--text-light); margin-bottom: 20px;">Please login or create an account to order.</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="notification flash-message" data-category="{{ category }}" style="background: {% if category == 'error' %}#f8d7da{% else %}#d4edda{% endif %}; color: {% if category == 'error' %}#721c24{% else %}#155724{% endif %}; border-color: {% if category == 'error' %}#f5c6cb{% else %}#c3e6cb{% endif %};">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="tab-buttons">
+                <button class="auth-tab" id="login-tab" onclick="showTab('login')">Login</button>
+                <button class="auth-tab" id="signup-tab" onclick="showTab('signup')">Sign Up</button>
+            </div>
+
+            <form id="loginForm" method="POST" action="{{ url_for('auth') }}">
+                <input type="hidden" name="action" value="login">
+                <div class="form-group">
+                    <label for="login-username">Username:</label>
+                    <input type="text" id="login-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password:</label>
+                    <input type="password" id="login-password" name="password" required>
+                </div>
+                <button type="submit" class="btn">Login</button>
+            </form>
+
+            <form id="signupForm" method="POST" action="{{ url_for('auth') }}" style="display: none;">
+                <input type="hidden" name="action" value="signup">
+                <div class="form-group">
+                    <label for="signup-name">Full Name:</label>
+                    <input type="text" id="signup-name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="signup-username">Username:</label>
+                    <input type="text" id="signup-username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="signup-password">Password:</label>
+                    <input type="password" id="signup-password" name="password" required>
+                </div>
+                <button type="submit" class="btn">Sign Up</button>
+            </form>
+
+        </div>
+    </div>
+
+    <script>
+        // Function to toggle between login and signup tabs
+        function showTab(tabName) {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const loginTab = document.getElementById('login-tab');
+            const signupTab = document.getElementById('signup-tab');
+
+            if (tabName === 'login') {
+                loginForm.style.display = 'block';
+                signupForm.style.display = 'none';
+                loginTab.classList.add('active');
+                signupTab.classList.remove('active');
+            } else {
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'block';
+                loginTab.classList.remove('active');
+                signupTab.classList.add('active');
+            }
+        }
+        
+        // Logic to show the correct tab based on flash messages after form submission
+        document.addEventListener('DOMContentLoaded', () => {
+            const flashMessages = document.querySelectorAll('.flash-message');
+            
+            // Check if any flash message contains text related to signup
+            let showSignup = Array.from(flashMessages).some(msg => {
+                const messageText = msg.textContent || msg.innerText;
+                // Keywords often found in signup success or signup error (like 'username already exists')
+                return messageText.toLowerCase().includes('account created') || messageText.toLowerCase().includes('username already exists');
+            });
+            
+            // If we detected a signup-related message, display the signup form.
+            // Otherwise, default to the login form.
+            if (showSignup) {
+                showTab('signup');
+            } else {
+                // This covers successful logins, failed logins, and initial page load
+                showTab('login');
+            }
+        });
+    </script>
+</body>
+</html>

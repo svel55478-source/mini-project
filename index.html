@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Havenwood's Restaurant - Menu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="nav-brand">🍽 Havenwood's Restaurant</a>
+        <div class="nav-links">
+            {% if user.get('name') %}
+            <div class="user-info">
+                Welcome, {{ user.get('name') }}
+                <span class="user-role">{{ user.get('role')|title }}</span>
+            </div>
+            {% if user.get('role') == 'admin' %}
+                <a href="{{ url_for('admin') }}">Admin Panel</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+            <a href="{{ url_for('auth') }}">Login/Signup</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="notification" style="background: {% if category == 'error' %}#f8d7da{% else %}#d4edda{% endif %}; color: {% if category == 'error' %}#721c24{% else %}#155724{% endif %}; border-color: {% if category == 'error' %}#f5c6cb{% else %}#c3e6cb{% endif %};">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="menu-container">
+            <div class="menu-header">
+                <h1>Our Delicious Menu</h1>
+                <p style="color: var(--text-light);">Select your favorite dishes and place your order.</p>
+            </div>
+            
+            <form id="orderForm" method="POST" action="{{ url_for('order') }}">
+                <div class="menu-items">
+                    {% set emojis = {"Pizza": "🍕", "Burger": "🍔", "Pasta": "🍝", "Coffee": "☕", "Ice Cream": "🍦"} %}
+                    {% for item, price in menu_items.items() %}
+                    {% set safe_item = item.replace(' ', '_') %}
+                    <div class="menu-item" id="item-{{ safe_item }}">
+                        <input type="checkbox" id="{{ safe_item }}" name="items" value="{{ item }}">
+                        
+                        <label for="{{ safe_item }}">
+                            <div class="item-info">
+                                <span class="item-emoji">{{ emojis.get(item, '🍴') }}</span>
+                                <div class="item-details">
+                                    <span class="item-name">{{ item }}</span>
+                                    <span class="item-price">₹{{ price }}</span>
+                                </div>
+                            </div>
+                        </label>
+
+                        <div class="quantity-controls">
+                            <button type="button" class="quantity-btn" onclick="updateQuantity('{{ safe_item }}', -1)">-</button>
+                            <span class="quantity" id="quantity-{{ safe_item }}">1</span>
+                            <button type="button" class="quantity-btn" onclick="updateQuantity('{{ safe_item }}', 1)">+</button>
+                            <input type="hidden" name="{{ item }}_quantity" id="input-{{ safe_item }}" value="1">
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </form>
+
+            <div class="order-summary" id="orderSummary" style="opacity: 0;">
+                <h3>Current Order</h3>
+                <ul id="selectedItemsList">
+                    <li style="color: var(--text-dark); font-weight: 700;">No items selected.</li>
+                </ul>
+                <div id="totalPrice">
+                    Total: ₹<span id="totalAmount">0</span>
+                </div>
+                <button type="submit" form="orderForm" id="submitBtn" disabled>Place Order</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Store selected items and their quantities/prices
+        const selectedItems = {};
+        const menuPrices = {
+            {% for item, price in menu_items.items() %}
+                '{{ item.replace(" ", "_") }}': {
+                    name: '{{ item }}', 
+                    price: {{ price }}
+                }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        };
+        let total = 0;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Attach event listeners to all checkboxes
+            document.querySelectorAll('.menu-item input[type="checkbox"]').forEach(checkbox => {
+                const safeItem = checkbox.id;
+                const itemName = checkbox.value;
+                const price = menuPrices[safeItem].price;
+                
+                // Add the change listener
+                checkbox.addEventListener('change', () => {
+                    toggleItem(safeItem, itemName, price);
+                });
+                
+                // Set initial state (if any) and quantity listener for the buttons
+                // Ensure initial state is reflected
+                if (checkbox.checked) {
+                    toggleItem(safeItem, itemName, price);
+                }
+            });
+            
+            updateSummary();
+        });
+
+        function updateSummary() {
+            const list = document.getElementById('selectedItemsList');
+            const totalAmountSpan = document.getElementById('totalAmount');
+            const submitBtn = document.getElementById('submitBtn');
+            const summaryCard = document.getElementById('orderSummary');
+
+            list.innerHTML = '';
+            total = 0;
+            let itemCount = 0;
+
+            // Iterate through selectedItems keys (safeItem IDs)
+            for (const safeItem in selectedItems) {
+                const data = selectedItems[safeItem];
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span>${data.name} x${data.quantity}</span>
+                    <span style="font-weight: 600;">₹${data.price * data.quantity}</span>
+                `;
+                list.appendChild(li);
+                total += data.price * data.quantity;
+                itemCount++;
+            }
+
+            if (itemCount === 0) {
+                list.innerHTML = '<li style="color: var(--text-dark); font-weight: 700;">No items selected.</li>';
+                submitBtn.disabled = true;
+                summaryCard.style.opacity = 0; // Hide summary card
+            } else {
+                submitBtn.disabled = false;
+                summaryCard.style.opacity = 1; // Show summary card
+            }
+
+            totalAmountSpan.textContent = total;
+        }
+
+        function toggleItem(safeItem, itemName, itemPrice) {
+            const checkbox = document.getElementById(safeItem);
+            const itemElement = document.getElementById(`item-${safeItem}`);
+            const quantityInput = document.getElementById(`input-${safeItem}`);
+            
+            if (checkbox.checked) {
+                itemElement.classList.add('selected');
+                // Use the current value from the hidden input as the starting quantity
+                const initialQty = parseInt(quantityInput.value) || 1;
+                selectedItems[safeItem] = {
+                    name: itemName,
+                    price: itemPrice,
+                    quantity: initialQty
+                };
+            } else {
+                itemElement.classList.remove('selected');
+                delete selectedItems[safeItem];
+            }
+            updateSummary();
+        }
+
+        function updateQuantity(safeItem, delta) {
+            const checkbox = document.getElementById(safeItem);
+            const quantitySpan = document.getElementById(`quantity-${safeItem}`);
+            const quantityInput = document.getElementById(`input-${safeItem}`);
+            
+            let currentQty = parseInt(quantityInput.value);
+            let newQty = currentQty + delta;
+
+            if (newQty < 1) {
+                newQty = 1; 
+            }
+
+            // Update DOM and Hidden Input
+            quantityInput.value = newQty;
+            quantitySpan.textContent = newQty;
+
+            // Update selection list and summary ONLY if the item is currently checked
+            if (checkbox.checked && selectedItems[safeItem]) {
+                selectedItems[safeItem].quantity = newQty;
+                updateSummary();
+            }
+            
+            // If the user increases the quantity and the checkbox wasn't checked, 
+            // automatically select the item (user intent is to order it).
+            if (newQty > 0 && !checkbox.checked) {
+                 checkbox.checked = true;
+                 checkbox.dispatchEvent(new Event('change'));
+            }
+        }
+    </script>
+</body>
+</html>
